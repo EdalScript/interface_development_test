@@ -1,4 +1,4 @@
-# Orchard coding test
+# Interface Development Test
 
 A responsive editorial page with two CMS-style blocks, a Gallery and Cards, built with plain HTML, CSS and JavaScript.
 
