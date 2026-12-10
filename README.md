@@ -2,6 +2,8 @@
 
 A responsive editorial page with two CMS-style blocks, a Gallery and Cards, built with plain HTML, CSS and JavaScript.
 
+**Live site:** https://tasteology-edgar.netlify.app
+
 ## Run it
 
 Requires Node 22.12 or newer. The project is in the `static-version` folder.
@@ -72,3 +74,5 @@ Paths in this document are relative to `static-version/`.
 ## Deployment
 
 In Netlify, set the base directory to `static-version`. It then reads `netlify.toml`, runs the build and publishes `dist/`. Canonical and social URLs use the site address Netlify provides, so no domain is hard-coded. For another host, set `VITE_SITE_URL` when building and copy across the headers in `netlify.toml`.
+
+**Console errors on the live site.** Netlify adds a "Powered by Netlify" badge to sites on its free plan. The badge uses inline code, which this site's Content Security Policy blocks, so the browser logs two errors from `about:srcdoc`. They don't come from this project or affect the page. I kept the policy strict rather than allow `'unsafe-inline'` for a badge.
