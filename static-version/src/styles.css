@@ -1,0 +1,509 @@
+/* Self-hosted: no third-party request, and one variable file covers every weight. */
+@font-face {
+  font-family: "Open Sans";
+  src: url("./assets/fonts/open-sans-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Design Tokens
+   ========================================================================== */
+/* Values come from the 1440px Zeplin design. Where clamp() is used, the maximum is
+   the design value and the minimum suits a 320px screen. */
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0e1414;
+  --color-surface: #26292c;
+  --color-text-primary: #ffffff;
+  --color-text-body: #d3d6da;
+  /* The design uses #cf1430, which is only 3.36:1 on this background. This is a
+     lighter tint of the same red that passes WCAG AA (4.5:1) for small text. */
+  --color-accent: #ec5f6f;
+  --color-divider: #ffffff;
+  --color-focus: #ffffff;
+
+  --font-sans:
+    "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+
+  /* Design "Text-Style-2": 21px light, used for editorial and card body copy */
+  --font-size-lead: clamp(1.125rem, 1rem + 0.6vw, 1.3125rem); /* 18px → 21px */
+  --line-height-lead: 1.43;
+
+  --container-max: 1146px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --grid-gap: 10px;
+  --section-space: clamp(3.5rem, 8.34vw, 7.5rem); /* 120px at 1440px */
+}
+
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Stops the page behind the lightbox from scrolling. */
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  overflow-wrap: break-word; /* CMS copy can contain words wider than a phone */
+  -webkit-font-smoothing: antialiased;
+}
+
+main:focus {
+  outline: none; /* Focus target for the skip link only, not a control */
+}
+
+/* Limited to these blocks so images elsewhere on the site are not affected. */
+:is(.media-trigger, .card__media, .lightbox__figure) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lets images size themselves against the block, not the <picture> wrapper. */
+:is(.media-trigger, .card__media, .lightbox__figure) picture {
+  display: contents;
+}
+
+.container {
+  width: min(100% - (var(--gutter) * 2), var(--container-max));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-text-primary);
+  color: var(--color-bg);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* ==========================================================================
+   Typography & Shared Elements
+   ========================================================================== */
+.block-heading {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem); /* 24px → 30px (design) */
+  font-weight: 300;
+  letter-spacing: 0.05em; /* 1.5px at 30px, scales with font-size */
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  width: 100%;
+  background-color: var(--color-divider);
+  margin: 30px 0 29px; /* 29px + the 1px rule = 30px */
+}
+
+/* Gallery image button */
+.media-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* Out of flow, so a CMS image of any shape is cropped and can't stretch the grid. */
+.media-trigger img {
+  position: absolute;
+  inset: 0;
+}
+
+.media-trigger img,
+.card__media img {
+  background-color: var(--color-surface); /* Placeholder while the file loads */
+  transition:
+    transform 200ms ease,
+    filter 200ms ease;
+}
+
+/* Only the image lifts. The clickable area stays still, so the effect can't flicker
+   when the cursor is on the bottom edge.
+   Cards react to their link, not to the card itself, so a card without a link
+   doesn't look clickable.
+   Skipped on touchscreens, where a tap can leave the hover state stuck on, and in
+   the mobile layout. */
+@media (hover: hover) and (min-width: 641px) {
+  .media-trigger:is(:hover, :focus-visible) img,
+  .card:has(.card__link:is(:hover, :focus-visible)) img {
+    transform: translateY(-4px);
+    filter: brightness(1.06);
+  }
+}
+
+.media-trigger:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 6px; /* Clears the lifted image */
+}
+
+/* ==========================================================================
+   Gallery Block ("What Does Cooking Mean?")
+   ========================================================================== */
+.gallery {
+  padding-block: var(--section-space);
+}
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: 372fr 372fr 382fr; /* 382 = 20px padding + 362px text */
+  grid-template-rows: repeat(2, minmax(295px, 1fr));
+  grid-template-areas:
+    "tall top    content"
+    "tall bottom content";
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+
+.gallery__media--tall {
+  grid-area: tall;
+}
+
+.gallery__media--top {
+  grid-area: top;
+}
+
+.gallery__media--bottom {
+  grid-area: bottom;
+}
+
+.gallery__content {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-left: 20px; /* + 10px grid gap = 30px from the images */
+}
+
+.gallery__body {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: 300;
+  line-height: var(--line-height-lead);
+  text-align: left;
+  color: var(--color-text-primary);
+}
+
+.callout {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.callout__eyebrow {
+  margin: 0;
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.callout__text {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: 700;
+  line-height: var(--line-height-lead);
+  color: var(--color-text-primary);
+}
+
+/* ==========================================================================
+   Cards Block ("Taste The Colours")
+   ========================================================================== */
+.cards {
+  padding-block: var(--section-space);
+}
+
+.cards__header {
+  width: fit-content; /* The divider is as wide as the heading, whatever its text */
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cards__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Rows need more space than columns: one card's text sits above the next photo. */
+  gap: 2.5rem var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  --card-text-inset: clamp(0.5rem, 2.09vw, 30px); /* 30px at 1440px */
+
+  position: relative; /* Contains the stretched link */
+  scroll-margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* In the source the title comes before the image, so screen reader users hear
+   which card they are in first. It has no effect on tab order. */
+.card__media {
+  order: -1;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  margin-bottom: 30px;
+}
+
+.card__title {
+  align-self: stretch;
+  margin: 0 0 10px;
+  padding-inline: var(--card-text-inset);
+  font-size: var(--font-size-lead); /* 21px, same scale as the description */
+  font-weight: 700;
+  line-height: var(--line-height-lead);
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Makes the whole card clickable while the link text stays short. */
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* The hover lift's transform would otherwise lift the image above the link */
+}
+
+.card__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card__link:focus-visible {
+  outline: none; /* Drawn around the whole card instead */
+}
+
+.card__link:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 6px; /* Clears the lifted image */
+}
+
+.card__description {
+  align-self: stretch;
+  margin: 0;
+  padding-inline: var(--card-text-inset);
+  font-size: var(--font-size-lead);
+  font-weight: 300;
+  line-height: var(--line-height-lead);
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+/* Links an editor adds to the text sit above the stretched card link. */
+.card__description a {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.card__description a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Lightbox Modal (<dialog>)
+   ========================================================================== */
+.lightbox {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(90vw, 860px); /* Keep in step with LIGHTBOX_SIZES in lightbox.js */
+  color: var(--color-text-primary);
+}
+
+.lightbox::backdrop {
+  background: rgba(12, 13, 15, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.lightbox__inner {
+  position: relative;
+  background-color: var(--color-surface);
+  border-radius: 4px;
+}
+
+/* Keeps the close button in view when the dialog scrolls. Takes up no space. */
+.lightbox__controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 0;
+}
+
+.lightbox__figure {
+  margin: 0;
+  padding: 1rem;
+}
+
+.lightbox__inner img {
+  /* Fits the window height (7rem leaves room for the caption and padding), but is
+     never narrower than 460px: the widest thumbnail is about 437px, so the image
+     always opens larger. On short windows the dialog scrolls instead.
+     --image-ratio is set in lightbox.js. */
+  width: max(460px, (100dvh - 7rem) * var(--image-ratio));
+  height: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.lightbox__caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-body);
+  text-align: center;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  border: 0;
+  background: rgba(14, 20, 20, 0.85);
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  width: 2.75rem; /* 44px touch target */
+  height: 2.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lightbox__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 960px) {
+  .gallery__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 260px 260px auto;
+    grid-template-areas:
+      "tall top"
+      "tall bottom"
+      "content content";
+  }
+
+  .gallery__content {
+    padding-left: 0;
+    padding-top: 1rem;
+  }
+
+  .gallery__body,
+  .callout__text {
+    max-width: 65ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery__grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "content"
+      "tall"
+      "top"
+      "bottom";
+  }
+
+  .gallery__content {
+    padding: 0 0 20px; /* + 10px grid gap = 30px above the first image */
+  }
+
+  .gallery__media--tall,
+  .gallery__media--top,
+  .gallery__media--bottom {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cards__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Edge to edge, otherwise the "larger" image would be smaller than the thumbnail. */
+  .lightbox {
+    max-width: 100vw;
+  }
+
+  .lightbox__inner {
+    border-radius: 0;
+  }
+
+  .lightbox__figure {
+    padding: 0 0 1rem;
+  }
+
+  .lightbox__inner img {
+    width: 100vw; /* Thumbnails are nearly full width here, so fill the screen */
+  }
+
+  .lightbox__caption {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-trigger img,
+  .card__media img {
+    transition: none;
+  }
+
+  .media-trigger:is(:hover, :focus-visible) img,
+  .card:has(.card__link:is(:hover, :focus-visible)) img {
+    transform: none;
+  }
+}
