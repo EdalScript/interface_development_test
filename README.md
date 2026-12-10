@@ -66,6 +66,7 @@ Paths in this document are relative to `static-version/`.
 - **Native `<dialog>`.** The browser provides the focus handling, Escape key and background blocking, which leaves very little custom code to maintain.
 - **Card links.** The design doesn't give destinations, so each card links to its own id. Real URLs would come from the CMS. Logging doesn't block navigation.
 - **Images.** Each PNG export has a WebP copy with the same name and size. `<picture>` serves the WebP and falls back to the PNG, while `srcset` and `sizes` let the browser choose a suitable size. In local Lighthouse mobile runs this cut the page from 1,524KB to 359KB and raised performance from 79 to 97.
+- **Site name.** "Tasteology" is the name of the Zeplin design. It is used in the page title and social tags only, because the design doesn't show it on the page.
 - **Font.** Open Sans is self-hosted, which avoids a third-party request.
 
 ## Deployment
