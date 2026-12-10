@@ -72,9 +72,3 @@ Paths in this document are relative to `static-version/`.
 ## Deployment
 
 In Netlify, set the base directory to `static-version`. It then reads `netlify.toml`, runs the build and publishes `dist/`. Canonical and social URLs use the site address Netlify provides, so no domain is hard-coded. For another host, set `VITE_SITE_URL` when building and copy across the headers in `netlify.toml`.
-
-## Next steps in a wider solution
-
-- Render the blocks from the CMS's own templates, and generate image sizes in its media pipeline.
-- Add automated accessibility, interaction and visual regression checks to CI.
-- Split the stylesheet by block once there are more of them.
